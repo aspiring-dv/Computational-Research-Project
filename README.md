@@ -1,49 +1,66 @@
-# Computational Research Project
+# Computational Research Project – MAP552
 
-Computational research project for the Stochastic Calculus course: Nonparametric Generative Modeling for Time Series via Schrödinger Bridge.
+Stochastic Calculus, École Polytechnique — Topic 3a.
 
-**MAP552 – École Polytechnique | Topic 3a**
+This project studies [Nonparametric generative modeling for time series via Schrödinger bridge](https://www.jmlr.org/papers/volume27/23-1162/23-1162.pdf) by Hamdouche, Henry-Labordère and Pham (2026). We focus on the kernel estimation of the Schrödinger drift (Nadaraya–Watson regression) and its simulation by the Euler–Maruyama scheme.
 
-The project studies and reproduces the nonparametric Schrödinger bridge for time series (SBTS) methodology of [Hamdouche, Henry-Labordère and Pham (2026)](https://www.jmlr.org/papers/volume27/23-1162/23-1162.pdf). The numerical work focuses on the kernel-based drift estimator, Euler–Maruyama simulation, and validation on synthetic time series.
+## Repository structure
 
-**Status:** repository scaffold only. The numerical methods, tests and experiments are not implemented yet.
+| File or directory | Purpose |
+|---|---|
+| `src/sbts/kernels.py` | Gaussian and quartic kernels, history weights |
+| `src/sbts/drift.py` | Bridge factor and drift estimator |
+| `src/sbts/simulation.py` | Euler–Maruyama and conditional generation |
+| `src/sbts/models.py` | Synthetic reference models |
+| `src/sbts/metrics.py` | Statistical evaluation |
+| `src/sbts/validation.py` | Bandwidth selection |
+| `experiments/` | AR, multivariate AR, GARCH, fBm and sensitivity studies |
+| `tests/` | Unit and numerical tests |
+| `results/` | Figures and tables |
 
-## Project structure
+The scripts in `experiments/` import the common functions from `sbts`. They should not implement their own versions of the drift, simulation or metrics.
 
-```text
-src/sbts/
-    __init__.py          Python package
-    kernels.py           Kernel functions and history weights
-    drift.py             Bridge likelihood factors and drift estimation
-    simulation.py        Euler–Maruyama and conditional generation
-    models.py            Synthetic reference data generators
-    metrics.py           Shared evaluation metrics
-    validation.py        Bandwidth selection and held-out evaluation
-experiments/
-    ar_nonlinear.py      Nonlinear autoregressive model (Section 5.2)
-    ar_multivariate.py   Multivariate Gaussian AR model (Section 5.3)
-    garch.py             ARCH/GARCH and conditional volatility (Section 5.4)
-    fractional_brownian.py  Fractional Brownian motion (Section 5.5)
-    sensitivity.py       Sample size, history length, bandwidth and Euler steps
-tests/                   Planned unit and numerical tests
-results/                 Reproducible figures and tables
-pyproject.toml           Package metadata and dependencies
-```
+## Implementation conventions
 
-## Numerical conventions
+### Data and time grid
 
-- Observations have shape `(M, N, d)`: number of trajectories, observation times, and state dimension. The deterministic initial state is handled separately.
-- Use an explicit observation grid including time zero. Distinguish `N` (observations) from `N_pi` (Euler steps per interval).
-- Keep kernel evaluation, drift estimation, simulation, model generation, and metrics independent; experiments should only orchestrate shared functions.
-- Pass a NumPy random generator or an explicit seed rather than relying on global random state.
-- Use separate training, validation and test sets. Record parameters, seeds and execution times, and write generated outputs under `results/generated/`.
-- Compare conditional and joint structure, not only marginal distributions.
+We use the same notation as in the paper.
 
-These conventions follow the notation and order of the reading notes: Section 3 (analytical drift), Section 4 (estimation and simulation), Section 5 (experiments).
+| Variable | Meaning |
+|---|---|
+| `M` | Number of training trajectories |
+| `N` | Number of observations per trajectory, excluding time zero |
+| `d` | Dimension of each observation |
+| `N_pi` | Number of Euler steps between consecutive observation times |
+| `h` | Kernel bandwidth (a positive scalar, or one value per observation) |
 
-## Development setup
+- `data` is a NumPy array of shape `(M, N, d)`, including when `d = 1`.
+- `times` has shape `(N + 1,)`, with `times[0] = 0` and strictly increasing entries. The grid need not be uniform.
+- The deterministic starting point is zero and is not stored in `data`. For trajectory `m`, `data[m, j - 1]` is the observation at time `times[j]`, for `j = 1, ..., N`.
+- On interval `[times[i], times[i + 1])`, `history` has shape `(i, d)` and the current position `x` has shape `(d,)`. The history is fixed during the Euler steps. In particular, it is empty when `i = 0`.
+- `data[m, :i]` is the observed history of trajectory `m`; `data[m, i]` is its next observation. Generated trajectories use the same array format as the training data.
 
-Python 3.10 or later.
+### Drift and simulation
+
+The drift estimator follows equation (4.1) of the paper. Use the observed history of each training trajectory in its bridge factor, and compare it to the generated history in the kernel.
+
+For interval `i`, the Euler step is `dt = (times[i + 1] - times[i]) / N_pi`. Brownian increments have covariance `dt * I_d`. Evaluate the drift at the left endpoint of each Euler step, never at the right endpoint of the observation interval.
+
+Use stable normalization of the weights. If a compact-support kernel gives zero weight to every trajectory, handle and record this case explicitly rather than dividing by zero.
+
+### Experiments and reproducibility
+
+- Pass a NumPy random generator to stochastic functions. Set and record seeds in the experiment scripts.
+- Keep training, validation and test data separate. Select `h` on validation data, not on test data.
+- Use the same preprocessing and observation grid when comparing data and SBTS samples.
+- Record `M`, `N`, `d`, `h`, `N_pi`, the kernel and the seed for each run.
+- Save generated figures and tables in `results/generated/`. Do not edit numerical results by hand.
+
+We will assess both marginal distributions and temporal dependencies, using model-specific checks when the true conditional law or its moments are known.
+
+## Setup
+
+Python 3.10+.
 
 ```bash
 python -m venv .venv
@@ -51,8 +68,4 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-Use `pytest` for tests and `ruff check .` for linting as implementation progresses. Exact instructions to regenerate the reported figures and tables will be added once the experiment scripts are functional.
-
-## Reference
-
-M. Hamdouche, P. Henry-Labordère and H. Pham. *Nonparametric generative modeling for time series via Schrödinger bridge*. Journal of Machine Learning Research, 27 (2026), 1–23.
+The implementation is in progress. Commands to reproduce the experiments will be added once the scripts are complete.
