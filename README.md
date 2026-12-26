@@ -14,10 +14,10 @@ This project studies [Nonparametric generative modeling for time series via Schr
 | `src/sbts/models.py` | Synthetic reference models |
 | `src/sbts/metrics.py` | Statistical evaluation |
 | `src/sbts/validation.py` | Bandwidth selection |
-| `experiments/` | AR, multivariate AR, GARCH, fBm and sensitivity studies |
+| `experiments/` | Jupyter notebooks for AR, multivariate AR, GARCH, fBm and sensitivity studies |
 | `results/` | Figures and tables |
 
-The scripts in `experiments/` import the common functions from `sbts`. They should not implement their own versions of the drift, simulation or metrics.
+The functions shared by the experiments are implemented in `src/sbts/`. Each notebook in `experiments/` runs the full experiment, from data generation to evaluation and plots, using these functions.
 
 ## Implementation conventions
 
@@ -59,12 +59,12 @@ We will assess both marginal distributions and temporal dependencies, using mode
 
 ## Setup
 
-From the repository root, run once:
+Install the dependencies once in your Python environment:
 
 ```bash
-python -m pip install -e .
+python -m pip install -r requirements.txt
 ```
 
-This installs NumPy, SciPy and Matplotlib and makes the local `sbts` package importable from the experiment files. You can then open and run the Python files in VS Code as usual.
+Open the repository in VS Code, open one of the notebooks and select your Python environment as the kernel. The first cell adds `src/` to the import path, so there is no need to install the project as a package.
 
-The implementation is in progress.
+When the experiments are implemented, each notebook should reproduce its results using **Run All**.
