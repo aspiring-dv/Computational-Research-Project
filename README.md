@@ -15,7 +15,6 @@ This project studies [Nonparametric generative modeling for time series via Schr
 | `src/sbts/metrics.py` | Statistical evaluation |
 | `src/sbts/validation.py` | Bandwidth selection |
 | `experiments/` | AR, multivariate AR, GARCH, fBm and sensitivity studies |
-| `tests/` | Unit and numerical tests |
 | `results/` | Figures and tables |
 
 The scripts in `experiments/` import the common functions from `sbts`. They should not implement their own versions of the drift, simulation or metrics.
@@ -60,12 +59,12 @@ We will assess both marginal distributions and temporal dependencies, using mode
 
 ## Setup
 
-Python 3.10+.
+From the repository root, run once:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -e .
 ```
 
-The implementation is in progress. Commands to reproduce the experiments will be added once the scripts are complete.
+This installs NumPy, SciPy and Matplotlib and makes the local `sbts` package importable from the experiment files. You can then open and run the Python files in VS Code as usual.
+
+The implementation is in progress.
