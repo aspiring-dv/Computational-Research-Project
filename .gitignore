@@ -1,0 +1,20 @@
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local editor / OS files
+.DS_Store
+.idea/
+.vscode/
+.ipynb_checkpoints/
+
+# Generated artifacts and local data
+results/generated/
+data/
