@@ -1,5 +1,4 @@
-"""Kernel functions and history weights (Section 4.3).
-"""
+"""Kernel functions and history weights."""
 
 import numpy as np 
 
