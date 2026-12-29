@@ -2,6 +2,8 @@
 
 import numpy as np
 from .drift import estimate_drift
+from .drift import bridge_factor
+from .kernels import history_weights
 
 def simulate_path(data, times, h, kernel, n_substeps, rng):
 
@@ -39,5 +41,49 @@ def generate_paths(data, times, h, kernel, n_substeps, n_paths, rng):
     for m in range(n_paths):
 
         paths[m,:,:] = simulate_path(data=data,times=times,h=h,kernel=kernel,n_substeps=n_substeps,rng=rng)
+
+    return paths
+
+
+def simulate_path_exact(data, times, h, kernel, rng):
+
+    M, N, d = data.shape
+
+    path = np.zeros((N, d))
+    x = np.zeros(d)
+
+    for i in range(N):
+
+        history = path[:i, :]
+
+        w = (
+            bridge_factor(data, times, i, times[i], x)
+            * history_weights(data, history, h, kernel)
+        )
+
+        total = np.sum(w)
+
+        if total <= 0 or not np.isfinite(total):
+            raise ValueError("Invalid sampling weights")
+
+        probabilities = w / total
+
+        m = rng.choice(M, p=probabilities)
+
+        x = data[m, i, :]
+        path[i, :] = x
+
+    return path
+
+def generate_paths_exact(data, times, h, kernel, n_paths, rng):
+
+    M, N, d = data.shape
+
+    paths = np.zeros((n_paths, N, d))
+
+    for m in range(n_paths):
+        paths[m, :, :] = simulate_path_exact(
+            data, times, h, kernel, rng
+        )
 
     return paths
