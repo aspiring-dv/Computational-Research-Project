@@ -15,7 +15,6 @@ This project studies [Nonparametric generative modeling for time series via Schr
 | `src/sbts/metrics.py` | Statistical evaluation |
 | `src/sbts/validation.py` | Bandwidth selection |
 | `experiments/` | Jupyter notebooks for AR, multivariate AR, GARCH, fBm and sensitivity studies |
-| `results/` | Figures and tables |
 
 The functions shared by the experiments are implemented in `src/sbts/`. Each notebook in `experiments/` runs the full experiment, from data generation to evaluation and plots, using these functions.
 
@@ -53,7 +52,7 @@ Use stable normalization of the weights. If a compact-support kernel gives zero 
 - Keep training, validation and test data separate. Select `h` on validation data, not on test data.
 - Use the same preprocessing and observation grid when comparing data and SBTS samples.
 - Record `M`, `N`, `d`, `h`, `N_pi`, the kernel and the seed for each run.
-- Save generated figures and tables in `results/generated/`. Do not edit numerical results by hand.
+- Do not edit numerical results by hand.
 
 We will assess both marginal distributions and temporal dependencies, using model-specific checks when the true conditional law or its moments are known.
 
